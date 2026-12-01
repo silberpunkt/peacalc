@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<!--
+  peacalc  -  a familiar calculator whose brain is peashell.
+  the shell's upper-left prints the peashell form of each deed.
+  the suit row (under the orange keys) authors peashell ON the pad:
+  tap  <>  x  ()  2  ()  2  =  and peashell computes 4.
+  four-function, left-to-right; [] and {} keys are reserved for the
+  list/set plank. all motion is transform/opacity only - free aesthetics.
+-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>peacalc</title>
+  <link rel="shortcut icon" href="data:image/svg+xml,
+    <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'>
+      <text x='1' y='12' font-size='12' font-family='monospace' fill='%236fae4a'>p</text>
+    </svg>">
+  <script src="peashell.js"></script>
+  <style>
+    :root {
+      --shell:#1b1e17; --screen:#c9d6a6; --screen2:#b9c894; --ink:#23301a;
+      --tape:#4a5a35; --key:#eceee6; --key-d:#d7dacb; --op:#6fae4a; --op-ink:#fff; --acc:#d98b3a; --beam:#ff5a1f;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: radial-gradient(circle at 50% 18%, #2b3126, #121510 72%);
+      display: grid; place-items: center; overflow: hidden;
+      font-family: "Iosevka", ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink);
+    }
+    body::before {
+      content: ''; position: fixed; inset: -25%;
+      background:
+        radial-gradient(38% 38% at 28% 30%, rgba(111,174,74,.22), transparent 70%),
+        radial-gradient(42% 42% at 72% 62%, rgba(217,139,58,.16), transparent 70%),
+        radial-gradient(48% 48% at 50% 82%, rgba(90,130,60,.14), transparent 70%);
+      filter: blur(34px); animation: drift 26s ease-in-out infinite;
+      z-index: 0; pointer-events: none; will-change: transform;
+    }
+    @keyframes drift {
+      0%{transform:translate(-3%,-2%) rotate(0deg) scale(1.05);}
+      50%{transform:translate(3%,2%) rotate(5deg) scale(1.12);}
+      100%{transform:translate(-3%,-2%) rotate(0deg) scale(1.05);}
+    }
+    .peas { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+    .peas span {
+      position: absolute; bottom: -24px; width: 11px; height: 11px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #a6d174, #4f8a34);
+      opacity: 0; will-change: transform, opacity; animation: floatUp linear infinite;
+    }
+    .peas span:nth-child(1){ left:12%; width:8px;  height:8px;  animation-duration:19s; animation-delay:0s; }
+    .peas span:nth-child(2){ left:29%; animation-duration:24s; animation-delay:6s; }
+    .peas span:nth-child(3){ left:54%; width:13px; height:13px; animation-duration:21s; animation-delay:3s; }
+    .peas span:nth-child(4){ left:73%; animation-duration:28s; animation-delay:9s; }
+    .peas span:nth-child(5){ left:88%; width:7px;  height:7px;  animation-duration:17s; animation-delay:2s; }
+    @keyframes floatUp {
+      0%{transform:translateY(0) scale(.8); opacity:0;}
+      12%{opacity:.32;} 88%{opacity:.32;}
+      100%{transform:translateY(-108vh) scale(1); opacity:0;}
+    }
+    .calc {
+      position: relative; z-index: 1; width: 320px; max-width: 92vw;
+      background: var(--shell); border-radius: 22px; padding: 18px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    @keyframes riseIn { from{opacity:0; transform:translateY(16px) scale(.985);} to{opacity:1; transform:none;} }
+    .brand { color: var(--op); font-size: 13px; letter-spacing: .22em; text-transform: lowercase; padding: 2px 4px 12px; user-select: none; }
+    .brand b { color: #cfe0ad; font-weight: 600; }
+    .screen {
+      position: relative; background: linear-gradient(var(--screen), var(--screen2));
+      border-radius: 10px; padding: 12px 14px 10px; margin-bottom: 16px; min-height: 96px; overflow: hidden;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,.35), inset 0 0 18px rgba(120,150,80,.18);
+      animation: screenGlow 4.5s ease-in-out infinite;
+    }
+    @keyframes screenGlow {
+      0%,100%{box-shadow: inset 0 2px 8px rgba(0,0,0,.35), inset 0 0 16px rgba(120,150,80,.16);}
+      50%{box-shadow: inset 0 2px 8px rgba(0,0,0,.35), inset 0 0 26px rgba(120,150,80,.32);}
+    }
+    .screen::after {
+      content: ''; position: absolute; inset: 0; border-radius: 10px; pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px);
+      mix-blend-mode: multiply; opacity: .45;
+    }
+    .tape { position: absolute; top: 8px; left: 12px; right: 12px; color: var(--tape); font-size: 12px; line-height: 1.35; white-space: pre; opacity: .9; min-height: 34px; letter-spacing: .01em; }
+    .tape::after { content: '\258C'; margin-left: 1px; color: var(--op); animation: blink 1.1s steps(1) infinite; }
+    @keyframes blink { 0%,55%{opacity:1;} 56%,100%{opacity:0;} }
+    .out { position: relative; margin-top: 46px; text-align: right; font-size: 40px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.1; }
+    .out.pop { animation: pop .18s ease; }
+    .out.neg { color: #c0392b; }  /* the red half of the ribbon -- negatives, as the old rolls did */
+    .phase { position: absolute; bottom: 8px; left: 12px; z-index: 2; font-size: 11px; font-weight: 500; letter-spacing: .16em; color: var(--tape); opacity: .65; }
+    @keyframes pop { 0%{transform:scale(1);} 40%{transform:scale(1.06);} 100%{transform:scale(1);} }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    button {
+      border: none; border-radius: 12px; height: 56px; font-family: inherit; font-size: 20px; font-weight: 600;
+      color: var(--ink); background: var(--key); box-shadow: 0 3px 0 var(--key-d); cursor: pointer;
+      transition: transform .05s ease, box-shadow .05s ease, filter .12s ease; user-select: none;
+    }
+    button:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--key-d); }
+    button.op { background: var(--op); color: var(--op-ink); box-shadow: 0 3px 0 #5a9139; }
+    button.acc { background: var(--acc); color: #fff; box-shadow: 0 3px 0 #b3702a; }
+    button.pea { background: #0d3054; color: #ffffff; box-shadow: 0 3px 0 #071f38; font-size: 18px; letter-spacing: .04em; }  /* TI exam bluejacket, whitetype - navy (D) */
+    button.wide { grid-column: span 2; }
+    .hint { color: #6d7a5a; font-size: 11px; text-align: center; margin-top: 12px; user-select: none; }
+    .out, .tape { -webkit-user-select: text; user-select: text; }
+    button.copy { position: absolute; top: 8px; right: 10px; z-index: 3; height: auto; padding: 2px 7px; background: transparent; color: var(--tape); box-shadow: none; border-radius: 8px; font-size: 11px; font-weight: 500; letter-spacing: .02em; opacity: .55; }
+    button.copy:hover { opacity: 1; background: rgba(0,0,0,.06); transform: none; }
+    button.copy:active { transform: none; box-shadow: none; }
+    button.copy.done { color: var(--op); opacity: 1; }
+
+    /* ---- THE BAY : laserproc. one cavity, one door. ---------------------
+       the compartment's own walls ARE the mirrors -- bright edge left (full),
+       glowing edge right (the coupler). saves five characters and tells the
+       truth. nixie red is the honest colour: neon glows orange and nothing else. */
+    .bay { position:relative; background:#06080a; border-radius:6px; margin-bottom:7px;
+           padding:5px 3px; overflow:hidden;
+           border-left:2px solid #ffe2cc; border-right:2px solid var(--beam);
+           box-shadow: inset 0 0 15px #000, inset 0 2px 6px #000, 0 0 9px rgba(255,90,31,.18); }
+    pre.tube { margin:0; white-space:pre; font-size:9px; line-height:1.0; letter-spacing:0;
+               font-family:inherit; color:var(--beam);
+               text-shadow:0 0 2px var(--beam), 0 0 6px var(--beam), 0 0 15px var(--beam); }
+    .bay.off { display:none; }
+    /* HP, not Swarovski: matte, tiny, legible, no jewellery. */
+    .rig { display:flex; gap:3px; align-items:center; margin-bottom:13px; user-select:none; }
+    .rig button { height:15px; min-width:0; padding:0 5px; font-size:8px; font-weight:600;
+                  letter-spacing:.12em; border-radius:2px; background:#2b3128; color:#8fa07c;
+                  border:1px solid #3d4436; box-shadow:none; transition:none; }
+    .rig button:hover { filter:none; transform:none; background:#353c31; }
+    .rig button:active { transform:none; box-shadow:none; }
+    .rig button.on { color:#0b0d09; background:var(--beam); border-color:var(--beam); }
+    /* the phase arrows: drawn with borders, like the fire ring. twice the size
+       of the little typeset triangles they replace, and no font can shrink them. */
+    .rig button.arw { width:19px; padding:0; font-size:0; display:grid; place-items:center; }
+    .rig button.arw::after { content:''; width:0; height:0;
+                             border-top:5.5px solid transparent; border-bottom:5.5px solid transparent; }
+    .rig button[data-b="slow"]::after { border-right:8px solid currentColor; }
+    .rig button[data-b="fast"]::after { border-left:8px solid currentColor; }
+    .rig button.gry { color:#c2c8ba; background:#343b30; border-color:#4d5546; }
+    .rig button.gry.on { color:#0b0d09; background:#c2c8ba; border-color:#c2c8ba; }
+    /* the fire key is a drawn ring, not a glyph -- no font holds it hostage.
+       it fills when you press it, because that is what firing looks like. */
+    .rig button.fir { width:15px; padding:0; border-radius:50%; background:#2b3128;
+                      border:1.5px solid #eef4e0; position:relative; }
+    .rig button.fir::after { content:''; position:absolute; inset:2.5px; border-radius:50%;
+                             background:#eef4e0; opacity:0; transition:opacity .1s; }
+    .rig button.fir:active::after, .rig button.fir.lit::after { opacity:1; }
+    .rig .brd { margin-left:auto; font-size:8px; letter-spacing:.11em; color:#6d7a5a; }
+    .rig .brd b { color:var(--beam); font-weight:600; }
+
+    /* ---- IT TURNS OVER --------------------------------------------------- */
+    /* 1. a card needs a room to turn in. no perspective anywhere = no 3D context,
+          the rotation flattens, and you see the front in a mirror. that was the bug. */
+    body { perspective:1600px; -webkit-perspective:1600px; }
+    /* 2. the old riseIn ends on `transform:none`, and a FILLED ANIMATION OUTRANKS
+          a plain declaration -- so it was arm-wrestling .flipped. it only ever
+          needed to be a fade. */
+    @keyframes riseFade { from { opacity:0; } to { opacity:1; } }
+    .calc { transform-style:preserve-3d; -webkit-transform-style:preserve-3d;
+            transition:transform .78s cubic-bezier(.4,.05,.2,1);
+            background:none; padding:0; box-shadow:none;
+            animation:riseFade .5s ease-out both; }
+    .calc.flipped { transform:rotateY(180deg); }
+    .face { position:relative; background:var(--shell); border-radius:22px; padding:18px;
+            box-shadow:0 18px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
+            backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+    /* 3. an explicit transform makes the front a real 3D layer, so it HAS a back
+          to hide. without it there is nothing for backface-visibility to bite on. */
+    .face.front { transform:rotateY(0deg); }
+    .face.back { position:absolute; inset:0; transform:rotateY(180deg);
+                 background:linear-gradient(#21261d, #171a13); padding:0; overflow:hidden; }
+    .backscroll { position:absolute; inset:0; overflow-y:auto; padding:16px 15px 14px; }
+    /* the groove: moulded IN, not printed on. */
+    .turn { position:absolute; top:11px; right:11px; width:23px; height:23px; padding:0; z-index:9;
+            border-radius:50%; background:#14170f; color:#5f6c50; border:none;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,.9), inset 0 -1px 0 rgba(255,255,255,.05),
+                        0 1px 0 rgba(255,255,255,.04);
+            display:grid; place-items:center; cursor:pointer; }
+    .turn:hover { color:var(--op); transform:none; filter:none; }
+    .turn:active { transform:none; box-shadow: inset 0 3px 6px rgba(0,0,0,1); }
+    /* moulded copy: lighter than the plastic, with a shadow under it. */
+    .back h4 { margin:0 0 5px; font-size:9px; letter-spacing:.24em; color:#93a082;
+               text-shadow:0 1px 0 rgba(0,0,0,.7); font-weight:600; }
+    .back .k { font-family:inherit; font-size:8.4px; line-height:1.55; color:#78836a;
+               text-shadow:0 1px 0 rgba(0,0,0,.6); }
+    .back .k b { color:#9fae8c; font-weight:600; }
+    .back .k p { margin:0 0 6px; }
+    /* different house, different type. */
+    .back .c { font-family:Georgia,"Times New Roman",serif; font-size:10.5px; line-height:1.62;
+               color:#c3cdb2; text-shadow:0 1px 0 rgba(0,0,0,.6); }
+    .back .c p { margin:0 0 7px; }
+    .back .c .suits { font-family:inherit; color:var(--op); letter-spacing:.06em; }
+    .back .c em { color:#e2ead2; font-style:italic; }
+    .back hr { border:none; border-top:1px solid #2c3226; border-bottom:1px solid #0d0f0a; margin:13px 0; }
+    .back .fine { font-family:"Arial Narrow",Arial,Helvetica,sans-serif; font-size:8px;
+                  letter-spacing:.03em; color:#5d6a4e; text-shadow:0 1px 0 rgba(0,0,0,.6); }
+    /* the door nobody explains. */
+    .batt { margin-top:12px; border-radius:5px; height:44px; position:relative;
+            background:linear-gradient(#1c2016,#15180f);
+            box-shadow: inset 0 0 0 1px #0c0e08, inset 0 1px 0 rgba(255,255,255,.03),
+                        0 0 0 1px rgba(255,255,255,.02); }
+    .batt::before { content:''; position:absolute; top:8px; left:50%; transform:translateX(-50%);
+                    width:34px; height:4px; border-radius:2px;
+                    background:linear-gradient(#0a0c07,#262c1e);
+                    box-shadow: inset 0 1px 2px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.05); }
+    .batt::after { content:'4 x AAA'; position:absolute; bottom:7px; left:0; right:0; text-align:center;
+                   font-size:7px; letter-spacing:.3em; color:#3f4a34; text-shadow:0 1px 0 rgba(0,0,0,.7); }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="peas" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+  <div class="calc" id="calc" role="application" aria-label="peacalc">
+   <div class="face front">
+    <button class="turn" title="turn it over" aria-label="turn it over" data-turn><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M15.5 8.5A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11.6 8.2 16.4 8.6 15.2 4z" fill="currentColor"/></svg></button>
+    <div class="brand">pea<b>calc</b></div>
+    <div class="bay" id="bay"><pre class="tube" id="btube"></pre></div>
+    <div class="rig" id="rig">
+      <button data-b="bay" class="on">BAY</button>
+      <button data-b="slow" class="arw" aria-label="slower"></button>
+      <button data-b="fast" class="arw" aria-label="faster"></button>
+      <button data-b="pause" class="gry">||</button>
+      <button data-b="fire" class="fir" aria-label="fire"></button>
+      <button data-b="R" class="on" data-dye>R</button>
+      <button data-b="G" data-dye>G</button>
+      <button data-b="B" data-dye>B</button>
+      <span class="brd" id="bread">READY</span>
+    </div>
+    <div class="screen">
+      <div class="tape" id="tape">a peashell in the shell</div>
+      <div class="out" id="out">0</div>
+      <button class="copy" id="copy" type="button" aria-label="copy the display">copy</button>
+      <div class="phase" id="phase" aria-hidden="true"></div>
+    </div>
+    <div class="keys" id="keys">
+      <button class="acc" data-k="C">C</button>
+      <button class="acc" data-k="neg">&plusmn;</button>
+      <button class="acc" data-k="pct">%</button>
+      <button class="op"  data-k="divide">&divide;</button>
+
+      <button class="pea" data-k="paren">()</button>
+      <button class="pea" data-k="brack">[]</button>
+      <button class="pea" data-k="brace">{}</button>
+      <button class="pea" data-k="angle">&lt;&gt;</button>
+
+      <button data-k="7">7</button>
+      <button data-k="8">8</button>
+      <button data-k="9">9</button>
+      <button class="op" data-k="multiply">&times;</button>
+
+      <button data-k="4">4</button>
+      <button data-k="5">5</button>
+      <button data-k="6">6</button>
+      <button class="op" data-k="subtract">&minus;</button>
+
+      <button data-k="1">1</button>
+      <button data-k="2">2</button>
+      <button data-k="3">3</button>
+      <button class="op" data-k="add">+</button>
+
+      <button class="wide" data-k="0">0</button>
+      <button data-k="dot">.</button>
+      <button class="op" data-k="eq">=</button>
+    </div>
+    <div class="hint">tap  &lt;&gt; &divide; () 9 6 () 8 =  &mdash; then count the bright spots</div>
+   </div><!-- /front -->
+
+   <div class="face back">
+    <button class="turn" title="turn it over" aria-label="turn it over" data-turn><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M15.5 8.5A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11.6 8.2 16.4 8.6 15.2 4z" fill="currentColor"/></svg></button>
+
+    <div class="backscroll">
+    <h4>LASERPROC BAY &nbsp;TYPE LP-48</h4>
+    <div class="k">
+      <p><b>CONSTRUCTION.</b> Linear cavity, 48 cells. Total optical path 96 cells per
+      round trip. The rear mirror is total. The front mirror is the output coupler,
+      hereafter THE DOOR.</p>
+      <p><b>PRINCIPLE.</b> Division is the count of how many times the divisor fits the
+      dividend. The tube is made the length of the dividend. The drive is made the
+      wavelength of the divisor. The number of half-waves which stand is the quotient.
+      The quotient is COUNTED. It is not calculated.</p>
+      <p><b>RESONANCE.</b> Standing amplitude follows 1/|1 &minus; R&middot;e^(i&phi;)|. At
+      resonance this is 1/(1&minus;R). The antinode shows twice the circulating field;
+      this factor is frequently forgotten. Where the divisor does not divide, the cavity
+      will not stand. That condition is the remainder. It is reported NO STAND. It is not
+      an error.</p>
+      <p><b>THE DOOR.</b> R = 0.90 / 0.96 / 0.985, selectable. Energy stored is 1/(1&minus;R).
+      Time to fill is 1/(1&minus;R) round trips. Precision is purchased with time. No other
+      currency is accepted.</p>
+      <p><b>RANGE.</b> A fringe requires three cells: one bright, one dark, one to tell them
+      apart. Forty-eight cells therefore hold sixteen. Quotients above sixteen are reported
+      OVER. This is a limit of the grid and not of the method.</p>
+      <p><b>IDLE.</b> At rest the drive walks 48, 32, 24, 16, 12, 8, 6. The tube stands on
+      each and collapses between. These are the divisors of ninety-six. The unit is not
+      decorative at this time; it is factoring.</p>
+    </div>
+
+    <hr>
+
+    <h4 style="color:#cfe0ad">PEASHELL &nbsp;&middot;&nbsp; THE FOUR SUITS</h4>
+    <div class="c">
+      <p>Everything this calculator does, it does by writing peashell and reading the
+      answer back. Nothing is hidden and nothing is compiled.</p>
+      <p class="suits">()&nbsp;an entity &nbsp; []&nbsp;a list &nbsp; {}&nbsp;a set &nbsp; &lt;&gt;&nbsp;an action</p>
+      <p>Tap <span class="suits">&lt;&gt;</span> and an operator to name the deed. Tap
+      <span class="suits">()</span> and a number to hand it something. The tape at the top
+      of the display prints the peashell as you write it, so that the machine is never
+      doing anything you did not say.</p>
+      <p>The display reads <em>12</em> because peashell divided. The bay reads <em>12</em>
+      because forty-eight cells of nothing in particular found out how many eights fit
+      into ninety-six &mdash; by standing still in the right places.</p>
+      <p><em>Neither one is the copy.</em></p>
+    </div>
+
+    <hr>
+
+    <div class="fine">The device also functions normally as any calculator.</div>
+
+    <div class="batt" aria-hidden="true"></div>
+    </div><!-- /backscroll -->
+   </div><!-- /back -->
+  </div>
+
+  <script>
+    const outEl = document.getElementById('out');
+    const tapeEl = document.getElementById('tape');
+    const phaseEl = document.getElementById('phase');
+    function setPhase(w) { phaseEl.textContent = w || ''; }
+
+    let entry = '0';      // the number being typed
+    let acc = null;       // the left operand held over
+    let op = null;        // pending operation (peashell macro word)
+    let fresh = true;     // next digit starts a new entry
+    let compose = null;   // null = calc mode; object = composing peashell on the keys
+
+    function show(v) {
+      outEl.textContent = v;
+      const t = String(v).trim();
+      outEl.classList.toggle('neg', t[0] === '-' || t === 'Error');
+    }
+    function pop() { outEl.classList.remove('pop'); void outEl.offsetWidth; outEl.classList.add('pop'); }
+    function tidy(n) {
+      if (!isFinite(n)) return 'Error';
+      return String(Math.round((n + Number.EPSILON) * 1e10) / 1e10);
+    }
+
+    // compute a op b THROUGH peashell, and print the peashell on the tape
+    function pea(name, a, b) {
+      const src = '\n<> ' + name + '\n  () ' + a + '\n  () ' + b + '\n';
+      tapeEl.textContent = '<> ' + name + '\n  () ' + a + '\n  () ' + b;
+      const r = window.peashell ? window.peashell.eval(src) : NaN;
+      fireBay(name, Number(a), Number(b), r);
+      return typeof r === 'number' ? r : NaN;
+    }
+
+    function inputDigit(d) {
+      if (fresh) { entry = (d === '.') ? '0.' : d; fresh = false; }
+      else if (d === '.') { if (!entry.includes('.')) entry += '.'; }
+      else { entry = (entry === '0') ? d : entry + d; }
+      show(entry);
+    }
+    function chooseOp(name) {
+      const cur = Number(entry);
+      if (op !== null && !fresh) { const r = pea(op, acc, cur); acc = r; show(tidy(r)); pop(); }
+      else { acc = cur; }
+      op = name; fresh = true;
+    }
+    function equals() {
+      if (op === null) return;
+      const r = pea(op, acc, Number(entry));
+      show(tidy(r)); pop();
+      entry = tidy(r); acc = null; op = null; fresh = true;
+    }
+    function clearAll() {
+      entry = '0'; acc = null; op = null; fresh = true; compose = null;
+      show('0'); tapeEl.textContent = 'a peashell in the shell'; setPhase('');
+      if (typeof bayIdle === 'function') bayIdle();       // back to the attract
+    }
+    function negate()  { entry = tidy(-Number(entry)); show(entry); }
+    function percent() { entry = tidy(Number(entry) / 100); show(entry); }
+
+    // ---- peashell compose: author <> action () a () b right on the keys ----
+    function renderPea() {
+      if (!compose) return;
+      const parts = ['<> ' + (compose.action || '?')];
+      compose.args.forEach(a => parts.push('() ' + a));
+      if (compose.list) {
+        const inner = compose.list.slice();
+        if (compose.cur) inner.push(compose.cur);
+        parts.push('[ ' + inner.join(' ') + ' ]');
+      } else if (compose.cur !== null) {
+        parts.push('() ' + (compose.cur || '_'));
+      }
+      tapeEl.textContent = parts.join('  ');
+      setPhase(compose.phase);
+    }
+    function peaGlyph(g) {
+      if (!compose) { compose = { action: null, args: [], cur: null, list: null };
+                      acc = null; op = null; }   // entering the suits retires calc state
+      if (g === '<>') { compose.awaitAction = true; compose.phase = 'FUN'; }
+      else if (g === '[]') {
+        if (compose.cur) (compose.list || compose.args).push(compose.cur);
+        compose.list = compose.list || [];
+        compose.cur = ''; compose.phase = 'ARY';
+      }
+      else if (g === '()') {
+        if (compose.cur !== null && compose.cur !== '') (compose.list || compose.args).push(compose.cur);
+        compose.cur = ''; compose.phase = 'PAR';
+      }
+      else { compose.note = g; compose.phase = 'KVP'; }   // {} reserved for the set plank
+      renderPea();
+    }
+    function peaOp(word) {
+      if (compose && compose.awaitAction) { compose.action = word; compose.awaitAction = false; renderPea(); return true; }
+      return false;
+    }
+    function peaDigit(d) {
+      if (compose && compose.cur !== null) { compose.cur += d; renderPea(); return true; }
+      return false;
+    }
+    function peaEval() {
+      if (!compose) return false;
+      let src;
+      if (compose.list) {
+        if (compose.cur) compose.list.push(compose.cur);
+        const items = compose.list.map(x => '    () ' + x).join('\n');
+        src = '<> ' + (compose.action || 'add') + '\n  []\n' + items;
+      } else {
+        if (compose.cur !== null) compose.args.push(compose.cur);
+        src = '<> ' + (compose.action || 'add') + '\n' + compose.args.map(a => '  () ' + a).join('\n');
+      }
+      const r = window.peashell.eval('\n' + src + '\n');
+      const fa = compose.list ? compose.list : compose.args;
+      fireBay(compose.action || 'add', Number(fa[0]), Number(fa[1]), r);
+      tapeEl.textContent = src;
+      show(typeof r === 'number' ? tidy(r) : String(r));
+      // land the answer where the plain calculator keeps its answers. peaDigit
+      // writes into compose.cur and never touches `entry`, so without this the
+      // next `+` reads a stale 0 and silently throws the composed result away.
+      // compose mode and calc mode must hand off, not ignore each other.
+      entry = (typeof r === 'number') ? tidy(r) : '0';
+      acc = null; op = null; fresh = true;
+      pop(); compose = null; setPhase(''); return true;
+    }
+
+
+    // ================= THE BAY ==========================================
+    // a 1D pumped cavity, 48 cells, one door. same d'Alembert march as
+    // ae/process-laser.html -- right-movers shift right, left-movers left,
+    // mirrors invert, the coupler leaks.
+    //
+    // DIVISION IS HOW MANY b's FIT IN a. so the tube's length is a and the
+    // drive's wavelength is b: T = 96*b/a, and the number of half-waves that
+    // stand IS a/b -- counted off the tube, never divided. peashell gets the
+    // same number in JS. neither one is the copy.
+    // when b does not divide a the cavity goes off-resonance and refuses to
+    // stand up. that is the remainder, made physical.
+    const BN = 48, BROUND = 2 * BN;
+    const bR = new Float64Array(BN), bL = new Float64Array(BN), bEnv = new Float64Array(BN);
+    const bAcc = new Float64Array(BN); let bWin = 0;   // boxcar: one round trip, then report
+    const UP = [' ', '.', '-', "'", '"'], DOWN = [' ', "'", '-', '.', '_'];
+    let bT = 8, bt = 0, bRM = 0.90, bTempo = 2, bOn = true, bLive = false, bTag = 'READY';
+    let bPaused = false;
+
+    // ---- idle: the tube factors 96 in its sleep. --------------------------
+    // the drive walks the divisors of 96 as periods; the cavity stands on each
+    // and falls apart between. that IS the attract loop -- nothing decorative
+    // about it, it is the same sweep that finds factors.
+    const IDLE_T = [48, 32, 24, 16, 12, 8, 6];   // -> 2 3 4 6 8 12 16 fringes
+    let bIdle = false, bIdleI = 0;
+    function bayIdle() { bIdle = true; bIdleI = 0; bayArm(IDLE_T[0], 'IDLE'); }
+
+    function bayArm(T, tag) {
+      bR.fill(0); bL.fill(0); bEnv.fill(0); bAcc.fill(0); bWin = 0;
+      bt = 0; bT = T; bLive = true; bTag = tag;
+    }
+    function bayStep() {
+      const Ro = bR[BN-1], Lo = bL[0];
+      for (let i = BN-1; i > 0; i--) bR[i] = bR[i-1];
+      for (let j = 0; j < BN-1; j++) bL[j] = bL[j+1];
+      bR[0]    = -Lo + Math.sin(2 * Math.PI * bt / bT);   // full mirror + the pump
+      bL[BN-1] = -bRM * Ro;                               // the door
+      for (let k = 0; k < BN; k++) {
+        const a = Math.abs(bR[k] + bL[k]);
+        if (a > bAcc[k]) bAcc[k] = a;
+      }
+      if (++bWin >= BROUND) {                       // one round trip: report and forget
+        for (let k = 0; k < BN; k++) { bEnv[k] = bAcc[k]; bAcc[k] = 0; }
+        bWin = 0;
+      }
+      bt++;
+    }
+    function bayCore(r, l) {
+      const hot = Math.abs(r) > 0.30, cold = Math.abs(l) > 0.30, s = r + l;
+      if (hot && cold) return Math.abs(s) < 0.30 ? '|' : (Math.abs(s) > 1.6 ? 'X' : 'x');
+      if (hot)  return ')';
+      if (cold) return '(';
+      return Math.abs(s) > 0.10 ? '.' : ' ';
+    }
+    function bayRung(a) { return a < 0.22 ? 0 : a < 0.70 ? 1 : a < 1.50 ? 2 : a < 2.60 ? 3 : 4; }
+    function bayFringes() {
+      let m = 0; for (let q = 0; q < BN; q++) if (bEnv[q] > m) m = bEnv[q];
+      // Airy gives the CIRCULATING amplitude, 1/|1 - R e^(i phi)|. what the tube
+      // shows is |R+L|, and a standing antinode is TWICE the circulating field --
+      // so resonance stands at 2/(1-R) and the worst near-miss (96/47, detuned
+      // by 0.043) tops out near 7.5 whatever the door. the fence must therefore
+      // be the door's as well: half the resonant height. 10 for red, 67 for blue.
+      if (m < 1.0 / (1 - bRM)) return { n: 0, peak: m, stood: false };
+      let f = 0;
+      for (let p = 1; p < BN-1; p++)
+        if (bEnv[p] > bEnv[p-1] && bEnv[p] >= bEnv[p+1] && bEnv[p] > 0.55*m) f++;
+      return { n: f, peak: m, stood: true };
+    }
+    function bayRender() {
+      const tube = document.getElementById('btube');
+      if (!tube) return;
+      tube.style.opacity = bIdle ? '0.6' : '1';           // idle thrums, it does not shout
+      const fr = bayFringes();
+      const gain = 2.9 / Math.max(fr.peak, 0.8);       // volts/div: shape here, count below
+      let top = '', mid = '', bot = '';
+      for (let i = 0; i < BN; i++) {
+        const sp = 1 + (Math.random() - 0.5) * 0.18;   // speckle. why a laser scintillates.
+        const r = bR[i] * sp * gain, l = bL[i] * sp * gain;
+        const k = bayRung(Math.abs(r + l));
+        top += UP[k]; mid += bayCore(r, l); bot += DOWN[k];
+      }
+      tube.textContent = top + '\n' + mid + '\n' + bot;
+      const rd = document.getElementById('bread');
+      if (rd) rd.innerHTML = !bLive ? bTag
+        : fr.stood ? (bTag + ' <b>' + fr.n + '</b>')
+        : (bt < BROUND * 3 ? 'FILLING' : 'NO STAND');
+    }
+    // hand the bay a sum. only DIVIDE is computed by the tube; the rest it merely shows.
+    function fireBay(name, a, b, res) {
+      if (!bOn) return;
+      bIdle = false;
+      let T, tag;
+      if (name === 'divide' && a > 0 && b > 0) { T = BROUND * b / a; tag = 'COUNTED'; }
+      else if (isFinite(res) && res >= 1)      { T = BROUND / res;   tag = 'SHOWN'; }
+      else { bLive = false; bTag = 'DARK'; return; }
+      // the tube has a RANGE, and it is honest about it. a fringe needs about
+      // three cells to be a fringe at all -- one bright, one dark, one to tell
+      // them apart -- so 48 cells hold at most ~16. that is T >= 6. below that
+      // it is Nyquist, not arithmetic, and every real calculator ever built had
+      // a lamp for exactly this.
+      if (!isFinite(T) || T < 6 || T > BROUND) { bLive = false; bTag = 'OVER'; return; }
+      bayArm(T, tag);
+    }
+    document.getElementById('rig').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const k = b.dataset.b;
+      if (k === 'bay')  { bOn = !bOn; document.getElementById('bay').classList.toggle('off', !bOn); b.classList.toggle('on', bOn); }
+      if (k === 'slow') bTempo = Math.max(0.25, bTempo / 2);
+      if (k === 'fast') bTempo = Math.min(8, bTempo * 2);
+      if (k === 'pause') { bPaused = !bPaused; b.classList.toggle('on', bPaused); }
+      if (k === 'fire') {                                   // strike it again, same tube
+        bayArm(bT, bTag === 'READY' ? 'SHOWN' : bTag);
+        bPaused = false;
+        const ph = document.querySelector('#rig button[data-b=pause]');
+        if (ph) ph.classList.remove('on');
+        b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 130);
+      }
+      if (k === 'R' || k === 'G' || k === 'B') {
+        const dye = { R: ['#ff5a1f', 0.90], G: ['#5fd06a', 0.96], B: ['#5aa8ff', 0.985] }[k];
+        document.documentElement.style.setProperty('--beam', dye[0]); bRM = dye[1];
+        document.querySelectorAll('#rig button[data-dye]').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        if (bLive) bayArm(bT, bTag);
+      }
+    });
+    document.querySelectorAll('[data-turn]').forEach(t => {
+      t.onclick = () => document.getElementById('calc').classList.toggle('flipped');
+    });
+    bayIdle();                                            // it is never not doing something
+
+    let bCarry = 0;
+    (function bayFrame() {
+      if (bLive && !bPaused) {
+        bCarry += bIdle ? bTempo * 3 : bTempo;            // attract runs warmer
+        while (bCarry >= 1) { bayStep(); bCarry -= 1; }
+        if (bIdle && bt > BROUND * 14) {                  // settle, hold, step on
+          bIdleI = (bIdleI + 1) % IDLE_T.length;
+          bayArm(IDLE_T[bIdleI], 'IDLE'); bIdle = true;
+        }
+      }
+      bayRender();
+      requestAnimationFrame(bayFrame);
+    })();
+
+    function press(k) {
+      if (/^[0-9]$/.test(k)) { if (peaDigit(k)) return; return inputDigit(k); }
+      switch (k) {
+        case 'dot': if (peaDigit('.')) return; return inputDigit('.');
+        case 'add': case 'subtract': case 'multiply': case 'divide':
+          if (peaOp(k)) return; return chooseOp(k);
+        case 'eq':  if (peaEval()) return; return equals();
+        case 'C':   return clearAll();
+        case 'neg': return negate();
+        case 'pct': return percent();
+        case 'paren': return peaGlyph('()');
+        case 'brack': return peaGlyph('[]');
+        case 'brace': return peaGlyph('{}');
+        case 'angle': return peaGlyph('<>');
+      }
+    }
+
+    document.getElementById('keys').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (b) press(b.dataset.k);
+    });
+
+    // a copy hand for the display -- a screen is meant to be taken from
+    const copyBtn = document.getElementById('copy');
+    copyBtn.addEventListener('click', async () => {
+      const tapeTxt = tapeEl.textContent.trim();
+      const outTxt = outEl.textContent.trim();
+      const text = (tapeTxt && tapeTxt !== 'a peashell in the shell') ? (tapeTxt + '\n= ' + outTxt) : outTxt;
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+      if (!ok) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      copyBtn.textContent = ok ? 'copied' : 'select+copy';
+      copyBtn.classList.add('done');
+      setTimeout(() => { copyBtn.textContent = 'copy'; copyBtn.classList.remove('done'); }, 1200);
+    });
+    const KEYMAP = { '+':'add','-':'subtract','*':'multiply','/':'divide','=':'eq','Enter':'eq','.':'dot','c':'C','C':'C','Escape':'C','%':'pct' };
+    window.addEventListener('keydown', e => {
+      let k = e.key;
+      if (/^[0-9]$/.test(k)) return press(k);
+      if (KEYMAP[k]) { e.preventDefault(); press(KEYMAP[k]); }
+    });
+  </script>
+  <script>
+    // dev live-reload: peacalc watches its own file and reloads on change (localhost only).
+    if (['localhost','127.0.0.1'].includes(location.hostname)) {
+      let prev = null;
+      setInterval(async () => {
+        try {
+          const t = await (await fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' })).text();
+          if (prev !== null && t !== prev) return location.reload();
+          prev = t;
+        } catch (e) {}
+      }, 1500);
+    }
+  </script>
+</body>
+</html>
