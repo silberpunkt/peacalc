@@ -33,7 +33,9 @@ A calculator, impeccably 1988, with a laser bay from 1968 bolted above the scree
 
 **Open it:** [silberpunkt.github.io/peacalc](https://silberpunkt.github.io/peacalc/). One page, nothing to install, and it fetches nothing from anywhere else.
 
-The two keys at the upper right of the page, `(( - ))` and `(( + ))`, make the calculator smaller or larger, from 75% to 300%, so it can be picked up and looked at closely.
+The two keys at the upper right of the page, `-` and `+`, make the calculator smaller or larger, from 75% to 300%, so it can be picked up and looked at closely. The size is kept in your browser.
+
+The slim key at the foot carries out the sum it shows, then shows the next; the space bar presses it too. `copy: number` copies the answer with the peashell that made it, and `copy: wave` copies the bay's three rows as text, spaces intact.
 
 ## The two roads
 
@@ -75,11 +77,11 @@ The colour chooses the door. The door does not change the answer; it changes how
 
 | door | R | finesse | fills in | stands above | weakest true stand | strongest near miss |
 |---|---|---|---|---|---|---|
-| red | 0.900 | 30 | 10 round trips | 10 | 12.6 | 4.6 |
-| green | 0.960 | 77 | 25 round trips | 25 | 28.6 | 5.9 |
-| blue | 0.985 | 208 | 67 round trips | 67 | 73.8 | 6.5 |
+| red | 0.900 | 30 | 10 round trips | 10 | 11.7 | 5.7 |
+| green | 0.960 | 77 | 25 round trips | 25 | 27.4 | 6.8 |
+| blue | 0.985 | 208 | 67 round trips | 67 | 72.6 | 6.7 |
 
-The last two columns are measured over every division in range, after the door's fill time.
+The last two columns are measured over every division in range, at the door's fill time and three times after it. The bay gives no count before its fill time: while the wave builds, its shape can show peaks that are not yet the answer.
 
 Only coherence accumulates.
 
@@ -95,7 +97,7 @@ At rest the full tube is clocked at each divisor of 96 in turn: 48, 32, 24, 16, 
 
 ## Tested
 
-Every division a/b with a from 1 to 96 and b from 3 to 16, 1,344 in all, on each of the three doors, run to the door's fill time. On every door the tube stood on all 176 that divide, counting each rightly, and refused all 1,168 that do not.
+Every division a/b with a from 1 to 96 and b from 3 to 16, 1,344 in all, on each of the three doors, read at the door's fill time and three times after it. On every door the tube stood on all 176 that divide, counting each rightly and the same at every reading, and refused all 1,168 that do not.
 
 ## Turn it over
 

@@ -102,9 +102,11 @@
     button.acc { background: var(--acc); color: #fff; box-shadow: 0 3px 0 #b3702a; }
     button.pea { background: #0d3054; color: #ffffff; box-shadow: 0 3px 0 #071f38; font-size: 18px; letter-spacing: .04em; }  /* TI exam bluejacket, whitetype - navy (D) */
     button.wide { grid-column: span 2; }
-    .hint { color: #6d7a5a; font-size: 11px; text-align: center; margin-top: 12px; user-select: none; }
+    .idlekey { display: block; width: 100%; height: 22px; margin-top: 12px; padding: 0; font-size: 11px; font-weight: 500; letter-spacing: .04em;
+               color: #6d7a5a; background: #23281e; border-radius: 8px; box-shadow: 0 2px 0 #101309; }   /* the calculator's space bar: it carries out the sum it shows, then shows the next */
     .out, .tape { -webkit-user-select: text; user-select: text; }
-    button.copy { position: absolute; top: 8px; right: 10px; z-index: 3; height: auto; padding: 2px 7px; background: transparent; color: var(--tape); box-shadow: none; border-radius: 8px; font-size: 11px; font-weight: 500; letter-spacing: .02em; opacity: .55; }
+    .copies { position: absolute; top: 8px; right: 10px; z-index: 3; display: flex; gap: 2px; }
+    button.copy { height: auto; padding: 2px 7px; background: transparent; color: var(--tape); box-shadow: none; border-radius: 8px; font-size: 11px; font-weight: 500; letter-spacing: .02em; opacity: .55; }
     button.copy:hover { opacity: 1; background: rgba(0,0,0,.06); transform: none; }
     button.copy:active { transform: none; box-shadow: none; }
     button.copy.done { color: var(--op); opacity: 1; }
@@ -171,11 +173,11 @@
                  background:linear-gradient(#21261d, #171a13); padding:0; overflow:hidden; }
     .backscroll { position:absolute; inset:0; overflow-y:auto; padding:16px 15px 14px; }
     /* the groove: moulded IN, not printed on. */
-    .turn { position:absolute; top:11px; right:11px; width:23px; height:23px; padding:0; z-index:9;
-            border-radius:50%; background:#14170f; color:#5f6c50; border:none;
+    .turn { position:absolute; top:11px; right:11px; height:23px; padding:0 8px 0 9px; z-index:9; gap:5px;
+            border-radius:12px; font-size:10px; letter-spacing:.06em; background:#14170f; color:#5f6c50; border:none;
             box-shadow: inset 0 2px 4px rgba(0,0,0,.9), inset 0 -1px 0 rgba(255,255,255,.05),
                         0 1px 0 rgba(255,255,255,.04);
-            display:grid; place-items:center; cursor:pointer; }
+            display:flex; align-items:center; cursor:pointer; }
     .turn:hover { color:var(--op); transform:none; filter:none; }
     .turn:active { transform:none; box-shadow: inset 0 3px 6px rgba(0,0,0,1); }
     /* moulded copy: lighter than the plastic, with a shadow under it. */
@@ -212,8 +214,9 @@
        the size is held by #hold, around the calculator, so the turning over is not disturbed; when it is larger than the
        window, the page scrolls to every part of it. */
     #lens { position: fixed; top: 10px; right: 12px; z-index: 5; display: flex; gap: 6px; }
-    #lens button { font: inherit; font-size: 13px; line-height: 1; color: #a9b892; background: rgba(18,21,16,.6);
+    #lens button { font: inherit; font-size: 20px; line-height: 1; min-width: 2.4em; text-align: center; color: #a9b892; background: rgba(18,21,16,.6);
                    border: 1px solid #3a4232; border-radius: 6px; padding: 6px 8px; cursor: pointer; }
+    #lens button, #lens button:hover, #lens button:active { height: auto; box-shadow: none; transform: none; filter: none; transition: none; }   /* make big now, or small: nothing moves, nothing waits */
     #lens button:disabled { opacity: .35; cursor: default; }
     #lens button:focus-visible { outline: 2px solid #a9b892; outline-offset: 2px; }
     #hold { perspective: 1600px; -webkit-perspective: 1600px; position: relative; z-index: 1; }
@@ -223,13 +226,13 @@
   </style>
 </head>
 <body>
-  <div id="lens" role="group" aria-label="size of the calculator"><button type="button" id="smaller" aria-label="smaller">(( - ))</button><button type="button" id="larger" aria-label="larger">(( + ))</button></div>
+  <div id="lens" role="group" aria-label="size of the calculator"><button type="button" id="smaller" aria-label="smaller">-</button><button type="button" id="larger" aria-label="larger">+</button></div>
   <div class="peas" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 
   <div id="hold">
   <div class="calc" id="calc" role="application" aria-label="peacalc">
    <div class="face front">
-    <button class="turn" title="turn it over" aria-label="turn it over" data-turn><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M15.5 8.5A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11.6 8.2 16.4 8.6 15.2 4z" fill="currentColor"/></svg></button>
+    <button class="turn" title="turn it over" aria-label="flip: turn it over" data-turn><span>flip</span><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M15.5 8.5A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11.6 8.2 16.4 8.6 15.2 4z" fill="currentColor"/></svg></button>
     <div class="brand">pea<b>calc</b></div>
     <div class="bay" id="bay"><pre class="tube" id="btube"></pre></div>
     <div class="rig" id="rig">
@@ -246,7 +249,7 @@
     <div class="screen">
       <div class="tape" id="tape">a peashell in the shell</div>
       <div class="out" id="out">0</div>
-      <button class="copy" id="copy" type="button" aria-label="copy the display">copy</button>
+      <div class="copies"><button class="copy" id="copy" type="button" aria-label="copy the number">copy: number</button><button class="copy" id="copywave" type="button" aria-label="copy the wave, as text">copy: wave</button></div>
       <div class="phase" id="phase" aria-hidden="true"></div>
     </div>
     <div class="keys" id="keys">
@@ -279,11 +282,11 @@
       <button data-k="dot">.</button>
       <button class="op" data-k="eq">=</button>
     </div>
-    <div class="hint">tap  &lt;&gt; &divide; () 9 6 () 8 =  and count the bright spots</div>
+    <button type="button" class="idlekey" id="idlekey" title="press for the next sum; the space bar does the same">&lt;&gt; &divide; () 96 () 8 =</button>
    </div><!-- /front -->
 
    <div class="face back">
-    <button class="turn" title="turn it over" aria-label="turn it over" data-turn><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M15.5 8.5A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11.6 8.2 16.4 8.6 15.2 4z" fill="currentColor"/></svg></button>
+    <button class="turn" title="turn it over" aria-label="flip: turn it over" data-turn><span>flip</span><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M15.5 8.5A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11.6 8.2 16.4 8.6 15.2 4z" fill="currentColor"/></svg></button>
 
     <div class="backscroll">
     <h4>LASERPROC BAY &nbsp;TYPE LP-96</h4>
@@ -552,9 +555,9 @@
       tube.textContent = top + '\n' + mid + '\n' + bot;
       const rd = document.getElementById('bread');
       const fill = 2 * bN * (Math.ceil(1 / (1 - bRM)) + 1);   // the door's own fill time, and a trip more
-      if (rd) rd.innerHTML = !bLive ? bTag
-        : fr.stood ? (bTag + ' <b>' + fr.n + '</b>')
-        : (bt < fill ? 'FILLING' : 'NO STAND');
+      if (rd) rd.innerHTML = !bLive ? bTag                  // no count is given until the door's fill time: while the wave builds, its shape can show peaks that are not yet the answer
+        : bt < fill ? 'FILLING'
+        : fr.stood ? (bTag + ' <b>' + fr.n + '</b>') : 'NO STAND';
     }
     // hand the bay a sum. only DIVIDE is counted by the tube; the rest it merely shows.
     function fireBay(name, a, b, res) {
@@ -640,11 +643,8 @@
     });
 
     // a copy hand for the display -- a screen is meant to be taken from
-    const copyBtn = document.getElementById('copy');
-    copyBtn.addEventListener('click', async () => {
-      const tapeTxt = tapeEl.textContent.trim();
-      const outTxt = outEl.textContent.trim();
-      const text = (tapeTxt && tapeTxt !== 'a peashell in the shell') ? (tapeTxt + '\n= ' + outTxt) : outTxt;
+    // copy, two ways: the number (with the peashell that made it), and the wave, the bay's three rows as they stand, as text.
+    async function copyOut(btn, text, label) {
       let ok = false;
       try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
       if (!ok) {
@@ -654,10 +654,54 @@
         try { ok = document.execCommand('copy'); } catch (e) {}
         document.body.removeChild(ta);
       }
-      copyBtn.textContent = ok ? 'copied' : 'select+copy';
-      copyBtn.classList.add('done');
-      setTimeout(() => { copyBtn.textContent = 'copy'; copyBtn.classList.remove('done'); }, 1200);
+      btn.textContent = ok ? 'copied' : 'select+copy';
+      btn.classList.add('done');
+      setTimeout(() => { btn.textContent = label; btn.classList.remove('done'); }, 1200);
+    }
+    const copyBtn = document.getElementById('copy'), copyWave = document.getElementById('copywave');
+    copyBtn.addEventListener('click', () => {
+      const tapeTxt = tapeEl.textContent.trim();
+      const outTxt = outEl.textContent.trim();
+      const text = (tapeTxt && tapeTxt !== 'a peashell in the shell') ? (tapeTxt + '\n= ' + outTxt) : outTxt;
+      copyOut(copyBtn, text, 'copy: number');
     });
+    copyWave.addEventListener('click', () => {
+      const tube = document.getElementById('btube').textContent, said = document.getElementById('bread').textContent.trim();
+      copyOut(copyWave, tube + '\n' + said, 'copy: wave');
+    });
+    // ---- pick it up: a step at a time, no motion. the size is kept in this browser, and nowhere else.
+    (function () {
+      const STEPS = [0.75, 1, 1.25, 1.5, 2, 2.5, 3], hold = document.getElementById('hold');
+      const less = document.getElementById('smaller'), more = document.getElementById('larger');
+      let at = 1; try { const k = STEPS.indexOf(+localStorage.getItem('peacalc.size')); if (k >= 0) at = k; } catch (e) {}
+      function set() {
+        const z = STEPS[at];
+        hold.style.zoom = z; try { localStorage.setItem('peacalc.size', String(z)); } catch (e) {}
+        document.documentElement.classList.toggle('held', z > 1);
+        less.disabled = at === 0; more.disabled = at === STEPS.length - 1;
+        less.title = more.title = Math.round(z * 100) + '%';
+        less.setAttribute('aria-label', 'smaller, now ' + Math.round(z * 100) + '%');
+        more.setAttribute('aria-label', 'larger, now ' + Math.round(z * 100) + '%');
+      }
+      less.onclick = () => { if (at > 0) { at--; set(); } };
+      more.onclick = () => { if (at < STEPS.length - 1) { at++; set(); } };
+      set();
+    })();
+    // ---- the idle key, the calculator's space bar (User1, 1 xii 2026). it carries out the sum it shows, then shows the next.
+    // "People used to push the equals over and over on a slim division, just to see numbers move."
+    (function () {
+      const SUMS = [[96, 8], [96, 12], [91, 7], [96, 7], [48, 6], [96, 16], [84, 12], [97, 8], [72, 9], [90, 15]];
+      const key = document.getElementById('idlekey'); let i = 0;
+      const show = () => { key.textContent = '<> \u00f7 () ' + SUMS[i][0] + ' () ' + SUMS[i][1] + ' ='; };
+      key.onclick = () => {
+        const [a, b] = SUMS[i];
+        press('C'); press('angle'); press('divide'); press('paren');
+        String(a).split('').forEach(press); press('paren'); String(b).split('').forEach(press); press('eq');
+        i = (i + 1) % SUMS.length; show();
+      };
+      window.addEventListener('keydown', e => { if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); key.click(); } });
+      show();
+    })();
     const KEYMAP = { '+':'add','-':'subtract','*':'multiply','/':'divide','=':'eq','Enter':'eq','.':'dot','c':'C','C':'C','Escape':'C','%':'pct' };
     window.addEventListener('keydown', e => {
       let k = e.key;
@@ -678,24 +722,6 @@
       }, 1500);
     }
 
-    // ---- pick it up: a step at a time, no motion. the size is not kept between visits.
-    (function () {
-      const STEPS = [0.75, 1, 1.25, 1.5, 2, 2.5, 3], hold = document.getElementById('hold');
-      const less = document.getElementById('smaller'), more = document.getElementById('larger');
-      let at = 1;
-      function set() {
-        const z = STEPS[at];
-        hold.style.zoom = z;
-        document.documentElement.classList.toggle('held', z > 1);
-        less.disabled = at === 0; more.disabled = at === STEPS.length - 1;
-        less.title = more.title = Math.round(z * 100) + '%';
-        less.setAttribute('aria-label', 'smaller, now ' + Math.round(z * 100) + '%');
-        more.setAttribute('aria-label', 'larger, now ' + Math.round(z * 100) + '%');
-      }
-      less.onclick = () => { if (at > 0) { at--; set(); } };
-      more.onclick = () => { if (at < STEPS.length - 1) { at++; set(); } };
-      set();
-    })();
   </script>
 </body>
 </html>
