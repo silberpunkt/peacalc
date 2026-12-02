@@ -151,7 +151,7 @@
     /* ---- IT TURNS OVER --------------------------------------------------- */
     /* 1. a card needs a room to turn in. no perspective anywhere = no 3D context,
           the rotation flattens, and you see the front in a mirror. that was the bug. */
-    body { perspective:1600px; -webkit-perspective:1600px; }
+    /*    the room is now #hold, the calculator's own holder (below), so the page's fixed glow stays fixed. */
     /* 2. the old riseIn ends on `transform:none`, and a FILLED ANIMATION OUTRANKS
           a plain declaration -- so it was arm-wrestling .flipped. it only ever
           needed to be a fade. */
@@ -206,11 +206,27 @@
     .batt::after { content:'4 x AAA'; position:absolute; bottom:7px; left:0; right:0; text-align:center;
                    font-size:7px; letter-spacing:.3em; color:#3f4a34; text-shadow:0 1px 0 rgba(0,0,0,.7); }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+
+    /* ---- PICK IT UP (User1, 1 xii 2026: "For those with older vision ... to experience picking it up and inspecting it") ----
+       two keys at the upper right make the calculator smaller or larger, a step at a time, at once and with no motion.
+       the size is held by #hold, around the calculator, so the turning over is not disturbed; when it is larger than the
+       window, the page scrolls to every part of it. */
+    #lens { position: fixed; top: 10px; right: 12px; z-index: 5; display: flex; gap: 6px; }
+    #lens button { font: inherit; font-size: 13px; line-height: 1; color: #a9b892; background: rgba(18,21,16,.6);
+                   border: 1px solid #3a4232; border-radius: 6px; padding: 6px 8px; cursor: pointer; }
+    #lens button:disabled { opacity: .35; cursor: default; }
+    #lens button:focus-visible { outline: 2px solid #a9b892; outline-offset: 2px; }
+    #hold { perspective: 1600px; -webkit-perspective: 1600px; position: relative; z-index: 1; }
+    html.held, html.held body { overflow: auto; }
+    html.held, html.held body { display: block; place-items: normal; }
+    html.held #hold { width: max-content; margin: 0 auto; }   /* centred while it fits; once wider than the window it starts at the left edge, so every part can be scrolled to */
   </style>
 </head>
 <body>
+  <div id="lens" role="group" aria-label="size of the calculator"><button type="button" id="smaller" aria-label="smaller">(( - ))</button><button type="button" id="larger" aria-label="larger">(( + ))</button></div>
   <div class="peas" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 
+  <div id="hold">
   <div class="calc" id="calc" role="application" aria-label="peacalc">
    <div class="face front">
     <button class="turn" title="turn it over" aria-label="turn it over" data-turn><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M15.5 8.5A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11.6 8.2 16.4 8.6 15.2 4z" fill="currentColor"/></svg></button>
@@ -263,22 +279,22 @@
       <button data-k="dot">.</button>
       <button class="op" data-k="eq">=</button>
     </div>
-    <div class="hint">tap  &lt;&gt; &divide; () 9 6 () 8 =  &mdash; then count the bright spots</div>
+    <div class="hint">tap  &lt;&gt; &divide; () 9 6 () 8 =  and count the bright spots</div>
    </div><!-- /front -->
 
    <div class="face back">
     <button class="turn" title="turn it over" aria-label="turn it over" data-turn><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M15.5 8.5A6 6 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11.6 8.2 16.4 8.6 15.2 4z" fill="currentColor"/></svg></button>
 
     <div class="backscroll">
-    <h4>LASERPROC BAY &nbsp;TYPE LP-48</h4>
+    <h4>LASERPROC BAY &nbsp;TYPE LP-96</h4>
     <div class="k">
-      <p><b>CONSTRUCTION.</b> Linear cavity, 48 cells. Total optical path 96 cells per
-      round trip. The rear mirror is total. The front mirror is the output coupler,
-      hereafter THE DOOR.</p>
+      <p><b>CONSTRUCTION.</b> Linear cavity of up to 96 cells, laid out to the length of
+      the dividend and drawn two cells to a character. The round trip is twice the length.
+      The rear mirror is total. The front mirror is the output coupler, hereafter THE DOOR.</p>
       <p><b>PRINCIPLE.</b> Division is the count of how many times the divisor fits the
-      dividend. The tube is made the length of the dividend. The drive is made the
-      wavelength of the divisor. The number of half-waves which stand is the quotient.
-      The quotient is COUNTED. It is not calculated.</p>
+      dividend. The pump is clocked at twice the divisor, so an antinode stands at every
+      divisor's length along the tube. The antinodes which stand are the quotient. They are
+      COUNTED. Nothing is divided.</p>
       <p><b>RESONANCE.</b> Standing amplitude follows 1/|1 &minus; R&middot;e^(i&phi;)|. At
       resonance this is 1/(1&minus;R). The antinode shows twice the circulating field;
       this factor is frequently forgotten. Where the divisor does not divide, the cavity
@@ -287,12 +303,13 @@
       <p><b>THE DOOR.</b> R = 0.90 / 0.96 / 0.985, selectable. Energy stored is 1/(1&minus;R).
       Time to fill is 1/(1&minus;R) round trips. Precision is purchased with time. No other
       currency is accepted.</p>
-      <p><b>RANGE.</b> A fringe requires three cells: one bright, one dark, one to tell them
-      apart. Forty-eight cells therefore hold sixteen. Quotients above sixteen are reported
-      OVER. This is a limit of the grid and not of the method.</p>
-      <p><b>IDLE.</b> At rest the drive walks 48, 32, 24, 16, 12, 8, 6. The tube stands on
-      each and collapses between. These are the divisors of ninety-six. The unit is not
-      decorative at this time; it is factoring.</p>
+      <p><b>RANGE.</b> Dividend 96 at most, the length of the tube. Divisor 3 at least: a
+      fringe requires three cells, one bright, one dark, one to tell them apart. Divisor 16
+      at most: beyond it a near miss lies too close to resonance for the red door to refuse.
+      Outside this range the bay reports OVER.</p>
+      <p><b>IDLE.</b> At rest the full tube is clocked at 48, 32, 24, 16, 12, 8 and 6 in turn,
+      the divisors of ninety-six. It stands on each and collapses between. The unit is
+      factoring.</p>
     </div>
 
     <hr>
@@ -307,8 +324,8 @@
       of the display prints the peashell as you write it, so that the machine is never
       doing anything you did not say.</p>
       <p>The display reads <em>12</em> because peashell divided. The bay reads <em>12</em>
-      because forty-eight cells of nothing in particular found out how many eights fit
-      into ninety-six &mdash; by standing still in the right places.</p>
+      because ninety-six cells of nothing in particular found out how many eights fit
+      into them, by standing still in the right places.</p>
       <p><em>Neither one is the copy.</em></p>
     </div>
 
@@ -320,6 +337,7 @@
     </div><!-- /backscroll -->
    </div><!-- /back -->
   </div>
+  </div><!-- /hold -->
 
   <script>
     const outEl = document.getElementById('out');
@@ -445,47 +463,51 @@
 
 
     // ================= THE BAY ==========================================
-    // a 1D pumped cavity, 48 cells, one door. same d'Alembert march as
-    // ae/process-laser.html -- right-movers shift right, left-movers left,
-    // mirrors invert, the coupler leaks.
+    // a 1D pumped cavity, one door. same d'Alembert march as process-laser.html:
+    // right-movers shift right, left-movers shift left, mirrors invert, the
+    // coupler leaks.
     //
-    // DIVISION IS HOW MANY b's FIT IN a. so the tube's length is a and the
-    // drive's wavelength is b: T = 96*b/a, and the number of half-waves that
-    // stand IS a/b -- counted off the tube, never divided. peashell gets the
-    // same number in JS. neither one is the copy.
-    // when b does not divide a the cavity goes off-resonance and refuses to
-    // stand up. that is the remainder, made physical.
-    const BN = 48, BROUND = 2 * BN;
-    const bR = new Float64Array(BN), bL = new Float64Array(BN), bEnv = new Float64Array(BN);
-    const bAcc = new Float64Array(BN); let bWin = 0;   // boxcar: one round trip, then report
+    // DIVISION IS HOW MANY b's FIT IN a. so the tube is laid out a cells long,
+    // a round trip of 2a, and the pump is clocked at a period of 2b. a standing
+    // wave puts an antinode every b cells, so along a cells there stand a/b of
+    // them. nothing is divided: the length comes from a, the clock from b, and
+    // the antinodes are counted off the tube. peashell gets the same number in
+    // JS. neither one is the copy.
+    // when b does not divide a, the round trip is not a whole number of drive
+    // periods; the cavity goes off-resonance and will not stand. that is the
+    // remainder, made physical.
+    // the tube holds up to 96 cells, drawn two to a character across 48.
+    const BMAX = 96, BCOLS = 48;
+    const bR = new Float64Array(BMAX), bL = new Float64Array(BMAX), bEnv = new Float64Array(BMAX);
+    const bAcc = new Float64Array(BMAX); let bWin = 0;   // boxcar: one round trip, then report
     const UP = [' ', '.', '-', "'", '"'], DOWN = [' ', "'", '-', '.', '_'];
-    let bT = 8, bt = 0, bRM = 0.90, bTempo = 2, bOn = true, bLive = false, bTag = 'READY';
+    let bN = BMAX, bP = 16, bt = 0, bRM = 0.90, bTempo = 2, bOn = true, bLive = false, bTag = 'READY';
     let bPaused = false;
 
     // ---- idle: the tube factors 96 in its sleep. --------------------------
-    // the drive walks the divisors of 96 as periods; the cavity stands on each
-    // and falls apart between. that IS the attract loop -- nothing decorative
-    // about it, it is the same sweep that finds factors.
-    const IDLE_T = [48, 32, 24, 16, 12, 8, 6];   // -> 2 3 4 6 8 12 16 fringes
+    // the full tube, 96 cells, clocked at each divisor of 96 in turn; the cavity
+    // stands on each and falls apart between. that IS the attract loop: nothing
+    // decorative about it, it is the same sweep that finds factors.
+    const IDLE_B = [48, 32, 24, 16, 12, 8, 6];   // -> 2 3 4 6 8 12 16 antinodes
     let bIdle = false, bIdleI = 0;
-    function bayIdle() { bIdle = true; bIdleI = 0; bayArm(IDLE_T[0], 'IDLE'); }
+    function bayIdle() { bIdle = true; bIdleI = 0; bayArm(BMAX, 2 * IDLE_B[0], 'IDLE'); }
 
-    function bayArm(T, tag) {
+    function bayArm(N, P, tag) {
       bR.fill(0); bL.fill(0); bEnv.fill(0); bAcc.fill(0); bWin = 0;
-      bt = 0; bT = T; bLive = true; bTag = tag;
+      bt = 0; bN = N; bP = P; bLive = true; bTag = tag;
     }
     function bayStep() {
-      const Ro = bR[BN-1], Lo = bL[0];
-      for (let i = BN-1; i > 0; i--) bR[i] = bR[i-1];
-      for (let j = 0; j < BN-1; j++) bL[j] = bL[j+1];
-      bR[0]    = -Lo + Math.sin(2 * Math.PI * bt / bT);   // full mirror + the pump
-      bL[BN-1] = -bRM * Ro;                               // the door
-      for (let k = 0; k < BN; k++) {
+      const Ro = bR[bN-1], Lo = bL[0];
+      for (let i = bN-1; i > 0; i--) bR[i] = bR[i-1];
+      for (let j = 0; j < bN-1; j++) bL[j] = bL[j+1];
+      bR[0]    = -Lo + Math.sin(2 * Math.PI * bt / bP);   // full mirror + the pump
+      bL[bN-1] = -bRM * Ro;                               // the door
+      for (let k = 0; k < bN; k++) {
         const a = Math.abs(bR[k] + bL[k]);
         if (a > bAcc[k]) bAcc[k] = a;
       }
-      if (++bWin >= BROUND) {                       // one round trip: report and forget
-        for (let k = 0; k < BN; k++) { bEnv[k] = bAcc[k]; bAcc[k] = 0; }
+      if (++bWin >= 2 * bN) {                       // one round trip: report and forget
+        for (let k = 0; k < bN; k++) { bEnv[k] = bAcc[k]; bAcc[k] = 0; }
         bWin = 0;
       }
       bt++;
@@ -499,15 +521,16 @@
     }
     function bayRung(a) { return a < 0.22 ? 0 : a < 0.70 ? 1 : a < 1.50 ? 2 : a < 2.60 ? 3 : 4; }
     function bayFringes() {
-      let m = 0; for (let q = 0; q < BN; q++) if (bEnv[q] > m) m = bEnv[q];
+      let m = 0; for (let q = 0; q < bN; q++) if (bEnv[q] > m) m = bEnv[q];
       // Airy gives the CIRCULATING amplitude, 1/|1 - R e^(i phi)|. what the tube
       // shows is |R+L|, and a standing antinode is TWICE the circulating field --
-      // so resonance stands at 2/(1-R) and the worst near-miss (96/47, detuned
-      // by 0.043) tops out near 7.5 whatever the door. the fence must therefore
-      // be the door's as well: half the resonant height. 10 for red, 67 for blue.
+      // so resonance stands at 2/(1-R). a near-miss stands lower, and lower the
+      // further it is detuned; with divisors kept to 16 or less no near-miss is
+      // detuned by less than a sixteenth of a period. the fence is the door's:
+      // half the resonant height. 10 for red, 67 for blue.
       if (m < 1.0 / (1 - bRM)) return { n: 0, peak: m, stood: false };
       let f = 0;
-      for (let p = 1; p < BN-1; p++)
+      for (let p = 1; p < bN-1; p++)
         if (bEnv[p] > bEnv[p-1] && bEnv[p] >= bEnv[p+1] && bEnv[p] > 0.55*m) f++;
       return { n: f, peak: m, stood: true };
     }
@@ -518,7 +541,9 @@
       const fr = bayFringes();
       const gain = 2.9 / Math.max(fr.peak, 0.8);       // volts/div: shape here, count below
       let top = '', mid = '', bot = '';
-      for (let i = 0; i < BN; i++) {
+      for (let c = 0; c < BCOLS; c++) {                  // every second cell, one to a character; past the tube's end, nothing
+        const i = 2 * c;
+        if (i >= bN) { top += ' '; mid += ' '; bot += ' '; continue; }
         const sp = 1 + (Math.random() - 0.5) * 0.18;   // speckle. why a laser scintillates.
         const r = bR[i] * sp * gain, l = bL[i] * sp * gain;
         const k = bayRung(Math.abs(r + l));
@@ -526,25 +551,31 @@
       }
       tube.textContent = top + '\n' + mid + '\n' + bot;
       const rd = document.getElementById('bread');
+      const fill = 2 * bN * (Math.ceil(1 / (1 - bRM)) + 1);   // the door's own fill time, and a trip more
       if (rd) rd.innerHTML = !bLive ? bTag
         : fr.stood ? (bTag + ' <b>' + fr.n + '</b>')
-        : (bt < BROUND * 3 ? 'FILLING' : 'NO STAND');
+        : (bt < fill ? 'FILLING' : 'NO STAND');
     }
-    // hand the bay a sum. only DIVIDE is computed by the tube; the rest it merely shows.
+    // hand the bay a sum. only DIVIDE is counted by the tube; the rest it merely shows.
     function fireBay(name, a, b, res) {
       if (!bOn) return;
       bIdle = false;
-      let T, tag;
-      if (name === 'divide' && a > 0 && b > 0) { T = BROUND * b / a; tag = 'COUNTED'; }
-      else if (isFinite(res) && res >= 1)      { T = BROUND / res;   tag = 'SHOWN'; }
-      else { bLive = false; bTag = 'DARK'; return; }
-      // the tube has a RANGE, and it is honest about it. a fringe needs about
-      // three cells to be a fringe at all -- one bright, one dark, one to tell
-      // them apart -- so 48 cells hold at most ~16. that is T >= 6. below that
-      // it is Nyquist, not arithmetic, and every real calculator ever built had
-      // a lamp for exactly this.
-      if (!isFinite(T) || T < 6 || T > BROUND) { bLive = false; bTag = 'OVER'; return; }
-      bayArm(T, tag);
+      if (name === 'divide' && a > 0 && b > 0) {
+        // the tube is laid out from a and clocked from b, so both must be whole cells.
+        // the RANGE: a tube of 96 cells at most; antinodes at least 3 cells apart (one
+        // bright, one dark, one to tell them apart); and a divisor no larger than 16, past
+        // which a near-miss lies too close to resonance for the quick red door to refuse.
+        if (a !== Math.floor(a) || b !== Math.floor(b) || a > BMAX || b < 3 || b > 16) { bLive = false; bTag = 'OVER'; return; }
+        bayArm(a, 2 * b, 'COUNTED'); return;
+      }
+      if (isFinite(res) && res >= 1) {
+        // SHOWN: a number peashell already had, drawn on the full tube. this one IS
+        // divided in JS, and says so by its name.
+        const P = 2 * BMAX / res;
+        if (!isFinite(P) || P < 6) { bLive = false; bTag = 'OVER'; return; }
+        bayArm(BMAX, P, 'SHOWN'); return;
+      }
+      bLive = false; bTag = 'DARK';
     }
     document.getElementById('rig').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -554,7 +585,7 @@
       if (k === 'fast') bTempo = Math.min(8, bTempo * 2);
       if (k === 'pause') { bPaused = !bPaused; b.classList.toggle('on', bPaused); }
       if (k === 'fire') {                                   // strike it again, same tube
-        bayArm(bT, bTag === 'READY' ? 'SHOWN' : bTag);
+        bayArm(bN, bP, bTag === 'READY' ? 'SHOWN' : bTag);
         bPaused = false;
         const ph = document.querySelector('#rig button[data-b=pause]');
         if (ph) ph.classList.remove('on');
@@ -565,7 +596,7 @@
         document.documentElement.style.setProperty('--beam', dye[0]); bRM = dye[1];
         document.querySelectorAll('#rig button[data-dye]').forEach(x => x.classList.remove('on'));
         b.classList.add('on');
-        if (bLive) bayArm(bT, bTag);
+        if (bLive) bayArm(bN, bP, bTag);
       }
     });
     document.querySelectorAll('[data-turn]').forEach(t => {
@@ -576,11 +607,11 @@
     let bCarry = 0;
     (function bayFrame() {
       if (bLive && !bPaused) {
-        bCarry += bIdle ? bTempo * 3 : bTempo;            // attract runs warmer
+        bCarry += (bIdle ? bTempo * 3 : bTempo) * bN / BCOLS;   // attract runs warmer; a longer tube is stepped faster, so a round trip takes the same time to the eye
         while (bCarry >= 1) { bayStep(); bCarry -= 1; }
-        if (bIdle && bt > BROUND * 14) {                  // settle, hold, step on
-          bIdleI = (bIdleI + 1) % IDLE_T.length;
-          bayArm(IDLE_T[bIdleI], 'IDLE'); bIdle = true;
+        if (bIdle && bt > 2 * bN * 14) {                  // settle, hold, step on
+          bIdleI = (bIdleI + 1) % IDLE_B.length;
+          bayArm(BMAX, 2 * IDLE_B[bIdleI], 'IDLE'); bIdle = true;
         }
       }
       bayRender();
@@ -646,6 +677,25 @@
         } catch (e) {}
       }, 1500);
     }
+
+    // ---- pick it up: a step at a time, no motion. the size is not kept between visits.
+    (function () {
+      const STEPS = [0.75, 1, 1.25, 1.5, 2, 2.5, 3], hold = document.getElementById('hold');
+      const less = document.getElementById('smaller'), more = document.getElementById('larger');
+      let at = 1;
+      function set() {
+        const z = STEPS[at];
+        hold.style.zoom = z;
+        document.documentElement.classList.toggle('held', z > 1);
+        less.disabled = at === 0; more.disabled = at === STEPS.length - 1;
+        less.title = more.title = Math.round(z * 100) + '%';
+        less.setAttribute('aria-label', 'smaller, now ' + Math.round(z * 100) + '%');
+        more.setAttribute('aria-label', 'larger, now ' + Math.round(z * 100) + '%');
+      }
+      less.onclick = () => { if (at > 0) { at--; set(); } };
+      more.onclick = () => { if (at < STEPS.length - 1) { at++; set(); } };
+      set();
+    })();
   </script>
 </body>
 </html>

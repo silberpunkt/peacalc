@@ -1,0 +1,37 @@
+\/
+~~ THE PROCESS LASER -- a 1D pumped cavity, one door, in the four suits.
+~~ "letting folks cut and paste monospace coherently is the new 4K."  -- hugo, 2026
+~~ spaces preserved here on purpose. HTML collapses; a .txt does not.
+
+THE SHOT, FILLING   (drive T=8, resonant: 96/8 = 12 round-trip modes)
+
+  4 >|[ )))                                            ]|
+ 20 >|[ ))) ))) ))) ))) )))                            ]|
+ 44 >|[ ))) ))) ))) ))) ))) ))) ))) ))) ))) ))) )))    ]|
+ 52 >|[ ))) ))) ))) ))) ))) ))) ))) ))) ))) ))) )))(XX)]|
+ 60 >|[ ))) ))) ))) ))) ))) ))) ))) ))) )))(XX)(XX)(XX)]|
+ 76 >|[ ))) ))) ))) ))) )))(XX)(XX)(XX)(XX)(XX)(XX)(XX)]|
+100 >|[(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)]|
+140 >|[(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)]|
+200 >|[(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)]|
+236 >|[(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)(XX)]|
+
+
+THE SHOT, SETTLED   -- envelope over one full round trip
+
+   >|[xXXxxXXxxXXxxXXxxXXxxXXxxXXxxXXxxXXxxXXxxXXxxXXx]|  peak  8.20   out the door  420.7   T=8   RESONANT     96/8  = 12 exactly
+   >|[XX.xXxxXX.xXxxXX.xXxxXX.xXxxXX.XXxxXX.XXxxXX.XXx]|  peak  1.94   out the door  129.8   T=7   off-resonance 96/7  = 13.71...
+   >|[xXxxXxxXxxXxxXxxXxxXxxXxxXxxXxxXxxXxxXxxXxxXxxXx]|  peak  8.17   out the door  402.5   T=6   RESONANT     96/6  = 16 exactly
+   >|[.XxXX.XxXX.XxXX.XxXX.XxxX.XxxX.XxxX.XxxX.XxxX.Xx]|  peak  2.00   out the door  157.0   T=5   off-resonance 96/5  = 19.2
+   >|[.xXXXXx..xXXXXx..xXXXXx..xXXXXx..xXXXXx..xXXXXx.]|  peak  9.11   out the door  438.1   T=16  RESONANT     96/16 = 6 exactly
+
+   ( | = node, permanently still.   X = antinode, loud. )
+
+~~ readings:
+~~   antinodes = 96/T = the quotient. the cavity divides by counting fringes.
+~~   resonant peak 8.20 vs off-resonant 1.94. that gap is the yes/no.
+~~   nodes are dim, not dark -- the door leaks, so power flows, so nulls fill.
+~~   the depth of the null IS the measure of how closed the box is.
+
+~~ a laser is an LC tank for light. neither one shoves.
+/\

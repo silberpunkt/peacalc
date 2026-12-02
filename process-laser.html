@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<!--
+  process-laser  --  peacalc's bay, standing on its own.
+  one cavity. one door. three temperaments (the colour IS the door).
+  physics is the same R/L d'Alembert march as ae/process-laser.txt:
+  right-movers shift right, left-movers shift left, mirrors invert,
+  the coupler leaks. nothing here is a shader trick. it is the wave.
+  white-space: pre, because a .txt has always still worked.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>process laser</title>
+<style>
+  :root { --shell:#1b1e17; --screen:#c9d6a6; --ink:#23301a; --tape:#4a5a35;
+          --key:#eceee6; --key-d:#d7dacb; --op:#6fae4a; --beam:#ff5a1f; --bay:#070a06; }
+  * { box-sizing: border-box; }
+  html,body { margin:0; height:100%; background:radial-gradient(circle at 50% 15%,#2b3126,#101309 75%);
+              display:grid; place-items:center;
+              font-family:"Iosevka",ui-monospace,"SF Mono",Menlo,Consolas,monospace; color:var(--ink); }
+  .rig { width:min(96vw,760px); background:var(--shell); border-radius:20px; padding:18px;
+         box-shadow:0 18px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05); }
+  .brand { color:var(--op); font-size:12px; letter-spacing:.22em; padding:2px 2px 12px; user-select:none; }
+  .brand b { color:#cfe0ad; }
+
+  /* THE BAY -- a compartment, not a widget */
+  .bay { background:var(--bay); border-radius:9px; padding:12px 10px; overflow:hidden;
+         box-shadow: inset 0 2px 10px #000, inset 0 0 26px rgba(0,0,0,.9); }
+  /* nixie: tight rows, deep glow, the tube lit from behind. */
+  pre.tube { margin:0; white-space:pre; font-size:19px; line-height:0.92; letter-spacing:0;
+             color:var(--beam);
+             text-shadow:0 0 3px var(--beam), 0 0 11px var(--beam), 0 0 26px var(--beam);
+             overflow-x:auto; -webkit-user-select:text; user-select:text; }
+  pre.rail { margin:0; white-space:pre; font-size:19px; line-height:0.92; color:#3a4434; text-shadow:none; }
+
+  .read { display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; padding:9px 11px;
+          background:linear-gradient(var(--screen),#b9c894); border-radius:8px; font-size:12px;
+          box-shadow: inset 0 2px 8px rgba(0,0,0,.3); }
+  .read span b { font-weight:600; }
+  .read .lit { color:#1e6b2a; font-weight:600; }
+  .read .dim { color:#8a5a2a; font-weight:600; }
+
+  .row { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center; }
+  button { border:none; border-radius:10px; height:42px; min-width:42px; padding:0 12px;
+           font-family:inherit; font-size:15px; font-weight:600; color:var(--ink); background:var(--key);
+           box-shadow:0 3px 0 var(--key-d); cursor:pointer; transition:transform .05s, box-shadow .05s, filter .12s; }
+  button:hover{ filter:brightness(1.05); transform:translateY(-1px); }
+  button:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--key-d); }
+  button.pea { background:#0d3054; color:#fff; box-shadow:0 3px 0 #071f38; }
+  button.dye { color:#fff; }
+  button.dye.on { outline:2px solid #cfe0ad; outline-offset:2px; }
+  .lab { color:#7d8a6a; font-size:11px; letter-spacing:.14em; margin-right:2px; user-select:none; }
+  .note { color:#6d7a5a; font-size:11px; margin-top:11px; line-height:1.5; }
+  .note b { color:#9fb089; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="rig">
+  <div class="brand">process <b>laser</b> &nbsp;·&nbsp; one cavity, one door</div>
+
+  <div class="bay">
+    <pre class="rail" id="railTop"></pre>
+    <pre class="tube" id="tube"></pre>
+    <pre class="rail" id="railBot"></pre>
+  </div>
+
+  <div class="read">
+    <span>drive <b id="rT">T=8</b></span>
+    <span>96/T = <b id="rQ">12</b></span>
+    <span id="rRes" class="lit">RESONANT</span>
+    <span>fringes <b id="rF">·</b></span>
+    <span>peak <b id="rP">0.00</b></span>
+    <span>out the door <b id="rO">0</b></span>
+  </div>
+
+  <div class="row">
+    <span class="lab">DRIVE</span>
+    <button id="tDn">&minus;</button><button id="tUp">+</button>
+    <button class="pea" id="fire">fire</button>
+    <span class="lab" style="margin-left:10px">DOOR</span>
+    <button class="dye on" id="dR" style="background:#c0392b;box-shadow:0 3px 0 #7d2119">red</button>
+    <button class="dye"    id="dG" style="background:#2f8f3f;box-shadow:0 3px 0 #1d5c28">green</button>
+    <button class="dye"    id="dB" style="background:#2f5f9f;box-shadow:0 3px 0 #1d3d68">blue</button>
+    <span class="lab" style="margin-left:10px">TEMPO</span>
+    <button id="slow">&#9666;</button><button id="fast">&#9656;</button>
+    <button id="bayBtn" style="margin-left:10px">bay</button>
+  </div>
+
+  <div class="note">
+    <b>|</b> node &nbsp;·&nbsp; <b>X</b> antinode &nbsp;·&nbsp; <b>)</b> right-mover &nbsp;·&nbsp;
+    <b>(</b> left-mover &nbsp;·&nbsp; the wings ride the glyphs' own ink-height:
+    <b>'</b> high, <b>-</b> middle, <b>.</b> baseline, <b>_</b> under it. nine levels, three rows.<br>
+    the door is the colour: <b>red</b> is a wide door (loud, broad, settles fast, low Q) ·
+    <b>blue</b> is a tight door (quiet, sharp, slow, high Q). same cavity, three temperaments.<br>
+    resonance is the yes/no. <b>the fringe count is the quotient.</b>
+  </div>
+</div>
+
+<script>
+// ---- the cavity ---------------------------------------------------------
+var N = 48, ROUND = 2*N;              // 96 steps per round trip
+var R = new Float64Array(N), L = new Float64Array(N);
+var env = new Float64Array(N), envAge = 0;
+var T = 8, t = 0, out = 0, RM = 0.90, tempo = 1;
+
+function reset() {
+  R.fill(0); L.fill(0); env.fill(0); t = 0; out = 0; envAge = 0;
+}
+function step() {
+  var Rout = R[N-1], Lout = L[0];
+  for (var i = N-1; i > 0; i--) R[i] = R[i-1];      // right-movers shift right
+  for (var j = 0; j < N-1; j++) L[j] = L[j+1];      // left-movers shift left
+  R[0]   = -Lout + Math.sin(2*Math.PI*t/T);         // full mirror + the pump
+  L[N-1] = -RM*Rout;                                // the door reflects most...
+  out   += Math.abs(Math.sqrt(1-RM*RM)*Rout);       // ...and leaks the rest
+  for (var k = 0; k < N; k++) {                     // rolling envelope
+    var a = Math.abs(R[k]+L[k]);
+    if (a > env[k]) env[k] = a; else env[k] *= 0.995;
+  }
+  t++;
+}
+
+// ---- the look -----------------------------------------------------------
+// stacked rows are not decoration: a collimated beam has a transverse
+// Gaussian profile (TEM00). the rows ARE that profile.
+// the wings ride the glyphs' own ink-height. ' is high, - is middle,
+// . is on the baseline, _ is under it. four heights, free, from the typewriter.
+// and the two ladders are mirrors of each other:  . <-> '   " <-> _
+var UP   = [' ', '.', '-', "'", '"'];
+var DOWN = [' ', "'", '-', '.', '_'];
+
+function core(r, l) {                                   // the axis: hugo's suits
+  var hot = Math.abs(r) > 0.30, cold = Math.abs(l) > 0.30, s = r + l;
+  if (hot && cold) return Math.abs(s) < 0.30 ? '|' : (Math.abs(s) > 1.6 ? 'X' : 'x');
+  if (hot)  return ')';
+  if (cold) return '(';
+  return Math.abs(s) > 0.10 ? '.' : ' ';
+}
+function rung(a) {                                      // intensity -> how far the wing reaches
+  return a < 0.22 ? 0 : a < 0.70 ? 1 : a < 1.50 ? 2 : a < 2.60 ? 3 : 4;
+}
+function render() {
+  var top = '', mid = '', bot = '';
+  var m = 0; for (var q = 0; q < N; q++) if (env[q] > m) m = env[q];
+  var gain = 2.9 / Math.max(m, 0.8);                    // volts/div. shape here, energy in the readout.
+  for (var i = 0; i < N; i++) {
+    var sp = 1 + (Math.random() - 0.5) * 0.18;          // speckle. why a laser scintillates.
+    var r = R[i] * sp * gain, l = L[i] * sp * gain;
+    var k = rung(Math.abs(r + l));
+    top += UP[k];
+    mid += core(r, l);
+    bot += DOWN[k];
+  }
+  document.getElementById('tube').textContent =
+    '>|[' + top + ']|\n>|[' + mid + ']|\n>|[' + bot + ']|';
+
+  var f = 0;
+  if (m > 0.6) for (var p = 1; p < N-1; p++)
+    if (env[p] > env[p-1] && env[p] >= env[p+1] && env[p] > 0.55*m) f++;
+
+  var quo = ROUND/T, res = Math.abs(quo - Math.round(quo)) < 1e-9;
+  document.getElementById('rT').textContent = 'T=' + T;
+  document.getElementById('rQ').textContent = res ? quo : quo.toFixed(2);
+  var rr = document.getElementById('rRes');
+  rr.textContent = res ? 'RESONANT' : 'off-resonance';
+  rr.className = res ? 'lit' : 'dim';
+  document.getElementById('rF').textContent = f || '\u00b7';
+  document.getElementById('rP').textContent = m.toFixed(2);
+  document.getElementById('rO').textContent = Math.round(out);
+}
+function railing() {
+  var r = '   ' + '.'.repeat(N) + '  ';
+  document.getElementById('railTop').textContent = r;
+  document.getElementById('railBot').textContent = r;
+}
+
+// ---- the hands ----------------------------------------------------------
+function dye(c, door, btn) {
+  document.documentElement.style.setProperty('--beam', c);
+  RM = door; reset();
+  ['dR','dG','dB'].forEach(function (id) { document.getElementById(id).classList.remove('on'); });
+  btn.classList.add('on');
+}
+document.getElementById('tUp').onclick  = function(){ T = Math.min(32, T+1); reset(); };
+document.getElementById('tDn').onclick  = function(){ T = Math.max(3,  T-1); reset(); };
+document.getElementById('fire').onclick = reset;
+document.getElementById('slow').onclick = function(){ tempo = Math.max(0.25, tempo/2); };
+document.getElementById('fast').onclick = function(){ tempo = Math.min(8, tempo*2); };
+document.getElementById('dR').onclick = function(){ dye('#ff5a1f', 0.90, this); };  // wide door, low Q -- the true nixie (neon)
+document.getElementById('dG').onclick = function(){ dye('#5fd06a', 0.96, this); };  // medium
+document.getElementById('dB').onclick = function(){ dye('#5aa8ff', 0.985, this); }; // tight door, high Q
+
+var bayOn = true;
+document.getElementById('bayBtn').onclick = function () {
+  bayOn = !bayOn;                                       // back to plain 1988 on request
+  document.querySelector('.bay').style.display = bayOn ? '' : 'none';
+  this.style.filter = bayOn ? '' : 'brightness(0.72)';
+};
+
+var carry = 0;
+function frame() {
+  carry += tempo;
+  while (carry >= 1) { step(); carry -= 1; }
+  render();
+  requestAnimationFrame(frame);
+}
+railing(); reset(); frame();
+</script>
+</body>
+</html>
